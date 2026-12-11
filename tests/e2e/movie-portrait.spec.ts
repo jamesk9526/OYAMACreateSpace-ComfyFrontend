@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -38,6 +39,7 @@ test('Movie fits a portrait video to the preview height at both viewport sizes',
   const app = await electron.launch({ args: ['.'], env });
   try {
     const page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
     await page.locator('.navitem').filter({ hasText: 'Movie' }).click();
     await app.evaluate(({ dialog }, file) => {

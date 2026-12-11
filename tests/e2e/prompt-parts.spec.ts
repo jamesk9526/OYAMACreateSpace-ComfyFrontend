@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -15,6 +16,7 @@ test('slash prompt library searches, filters, inserts at cursor and persists aut
   let app = await electron.launch({ args: ['.'], env });
   try {
     let page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
     const input = page.getByRole('textbox', { name: 'Prompt', exact: true });
     await input.fill('A quiet room. //');
@@ -72,6 +74,7 @@ test('slash prompt library searches, filters, inserts at cursor and persists aut
     await app.close();
     app = await electron.launch({ args: ['.'], env });
     page = await app.firstWindow();
+    await openFirstProject(page);
     await page.getByLabel('Tool mode').selectOption({ label: 'Continue / Extend' });
     await expect(page.getByLabel('Continue next action')).toHaveValue(
       'Soft window light wraps around the subject with gentle shadows and natural skin tones. ',

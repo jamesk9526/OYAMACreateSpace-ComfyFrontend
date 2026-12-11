@@ -27,6 +27,7 @@ import {
   rippleSourceDuration,
 } from '../../src/modules/ripple/definition';
 import { MediaService } from './media';
+import { finalizeModelTurnaround } from './model-turnaround';
 import { photoEditSchema } from '../../src/modules/photo-edit/definition';
 import {
   compilePhotoEdit,
@@ -255,6 +256,7 @@ export const generatorAdapters: Record<string, GeneratorAdapter> = {
     },
     compile: compileLtx,
     outputs: ltxOutputs,
+    finalize: finalizeModelTurnaround,
     applyAsset(draft, field, asset) {
       if (field !== 'firstFrame') throw new Error('LTX supports only first-frame handoff.');
       if (asset.kind !== 'image') throw new Error('LTX first frame must be an image.');

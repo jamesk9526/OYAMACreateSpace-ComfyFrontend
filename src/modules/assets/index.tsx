@@ -116,20 +116,29 @@ export function AssetsWorkspace() {
   const assets = useLibrary((s) => s.assets);
   const [query, setQuery] = useState('');
   const [generatorOpen, setGeneratorOpen] = useState(false);
+  const [scope, setScope] = useState<'project' | 'library'>('project');
   const video = useRef<HTMLVideoElement>(null);
   const selectedId = useShell((s) => s.selectedAsset);
-  const selected = assets.find((a) => a.id === selectedId);
+  const selected = assets.find(
+    (a) =>
+      a.id === selectedId &&
+      (scope === 'project' ? a.projectId === projectId : a.projectId === null),
+  );
   const visible = assets.filter(
     (a) =>
-      (!a.projectId || a.projectId === projectId) &&
+      (scope === 'project' ? a.projectId === projectId : a.projectId === null) &&
       a.name.toLowerCase().includes(query.toLowerCase()),
   );
   return (
     <div className="library-workspace">
       <header className="workspace-heading">
         <div>
-          <h1>Assets & References</h1>
-          <p>Managed project media and shared library references.</p>
+          <h1>{scope === 'project' ? 'Project assets' : 'Shared library'}</h1>
+          <p>
+            {scope === 'project'
+              ? 'Imports, turntables, frames and outputs owned by this project.'
+              : 'Reusable media shared across projects.'}
+          </p>
         </div>
         <div className="row-actions">
           <button className="smallbtn" onClick={() => setGeneratorOpen(true)}>
@@ -148,6 +157,28 @@ export function AssetsWorkspace() {
           </button>
         </div>
       </header>
+      <div className="row-actions">
+        <button
+          className="smallbtn"
+          aria-pressed={scope === 'project'}
+          onClick={() => {
+            setScope('project');
+            useShell.setState({ selectedAsset: null });
+          }}
+        >
+          Project media
+        </button>
+        <button
+          className="smallbtn"
+          aria-pressed={scope === 'library'}
+          onClick={() => {
+            setScope('library');
+            useShell.setState({ selectedAsset: null });
+          }}
+        >
+          Shared library
+        </button>
+      </div>
       <input
         className="control search"
         aria-label="Search assets"
@@ -196,6 +227,24 @@ export function AssetsWorkspace() {
         <div className="asset-detail">
           <header>
             <strong>{selected.name}</strong>
+            {scope === 'library' && (
+              <button
+                className="smallbtn"
+                onClick={() =>
+                  void guarded(async () => {
+                    const copy = await window.oyama.copyAssetToProject({
+                      projectId,
+                      assetId: selected.id,
+                    });
+                    await refreshLibrary();
+                    setScope('project');
+                    useShell.setState({ selectedAsset: copy.id });
+                  })
+                }
+              >
+                Copy into project
+              </button>
+            )}
             <div className="row-actions">
               {selected.kind === 'video' && !selected.missing && (
                 <button
@@ -231,6 +280,7 @@ export function AssetsWorkspace() {
                     void guarded(async () => {
                       const promoted = await window.oyama.promoteAsset(selected.id);
                       await refreshLibrary();
+                      setScope('library');
                       useShell.setState({ selectedAsset: promoted.id });
                     })
                   }

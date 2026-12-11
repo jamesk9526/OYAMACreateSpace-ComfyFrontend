@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -15,6 +16,7 @@ test('Ripple extracts a source frame, Photo Edit inherits canvas and returns act
   let app = await electron.launch({ args: ['.'], env });
   try {
     let page = await app.firstWindow();
+    await openFirstProject(page);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
@@ -38,7 +40,11 @@ test('Ripple extracts a source frame, Photo Edit inherits canvas and returns act
     await page.getByRole('button', { name: 'Inputs', exact: true }).click();
     await page.getByLabel('Ripple source video').selectOption(source);
     await page.getByRole('button', { name: 'Source', exact: true }).click();
-    await expect.poll(() => page.locator('.preview video').evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0.9);
+    await expect
+      .poll(() =>
+        page.locator('.preview video').evaluate((element: HTMLVideoElement) => element.currentTime),
+      )
+      .toBeGreaterThan(0.9);
     await page.getByRole('button', { name: 'Edit first frame with FireRed' }).click();
     await expect(page.getByLabel('Photo Edit width')).toHaveValue('512');
     const extracted = await page.evaluate(async () => {
@@ -78,6 +84,7 @@ test('Ripple extracts a source frame, Photo Edit inherits canvas and returns act
     await app.close();
     app = await electron.launch({ args: ['.'], env });
     page = await app.firstWindow();
+    await openFirstProject(page);
     await page
       .locator('.navitem')
       .filter({ hasText: /^Photo Edit/ })

@@ -1021,6 +1021,18 @@ input[type='checkbox'] {
   white-space: nowrap;
   overflow: hidden;
 }
+.status .status-memory-button {
+  height: 18px;
+  min-height: 18px;
+  padding: 0 6px;
+  font-size: 9px;
+  flex-shrink: 0;
+}
+.status-memory-message {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 @media (max-width: 1200px) {
   .status {
     gap: 10px;
@@ -1051,4 +1063,57 @@ input[type='checkbox'] {
   overflow: auto;
   margin: 0 -8px;
   padding: 0 8px;
+}
+
+.h3-reference-thumb {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  object-fit: contain;
+  background: #191919;
+  border: 1px solid #414141;
+  border-radius: 2px;
+}
+.h3-reference-choice {
+  min-width: 180px;
+  max-width: 100%;
+  cursor: pointer;
+}
+.h3-reference-choice.selected {
+  border-color: var(--lime-line);
+  background: var(--lime-soft);
+}
+.h3-reference-choice:focus-within {
+  outline: 1px solid var(--lime);
+}
+.h3-reference-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.h3-reference-copy strong {
+  font-size: 10px;
+  font-weight: 600;
+}
+.h3-reference-copy small {
+  font-size: 9px;
+  color: #999;
+}
+.h3-reference-copy .h3-attached-status {
+  color: var(--lime);
+}
+.h3-attached-references {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.h3-reference-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px;
+  border: 1px solid #414141;
+  background: #202020;
 }

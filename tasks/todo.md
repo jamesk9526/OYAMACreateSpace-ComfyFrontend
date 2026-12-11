@@ -149,4 +149,98 @@ Split each into bounded tasks before implementation using the same acceptance/ve
 - [ ] Real render/export/restart for the changed Pixal3D graph remains pending by user request.
 - [x] LTX experimental turnaround mode, managed Modeling input handoff, orbit direction, saved drafts and Save 4 views with lineage.
 - [x] Real LTX turnaround submission, stream/duration probing, extracted-frame inspection and restart decode. Focused Electron checks and both control viewport screenshots pass.
-- [ ] Reliable full 360-degree orbit without pose/geometry drift, character-case live verification and automatic multiview-to-Pixal3D conditioning. Current samples are not certified camera angles.
+- [ ] Reliable full 360-degree orbit without pose/geometry drift and character-case live verification. Current samples are not certified camera angles. Reviewed multiview conditioning is implemented and verified in the 2026-10-01 section below.
+- [x] Local automatic/manual prompt augmentation, A/T/no pose, view/background/lighting and asset category controls; shared canonical fields, editable ZImage prompt, submission/restart tests and both dialog viewport screenshots. Other library image creators retain their behavior.
+
+### Standalone SkinTokens (2026-09-30)
+- [x] Settings auto setup / repair, status, bounded worker logs, readiness checks and cancellation; isolated Ubuntu / WSL Python/CUDA environment, pinned upstream source and inference model downloads, independently of ComfyUI.
+- [x] Modeling managed GLB input, GPU choice, existing-skeleton skinning / voxel cleanup controls, texture-and-scale transfer, managed rigged output and bone-count preview. Draft options and viewed model selection persist.
+- [x] Real app setup and RTX 3090 inference on upstream giraffe: 21,636 triangles, 47 joints, vertex skinning and two embedded images; visible at both required sizes. No ComfyUI workflow was submitted.
+- [x] Typecheck/build, 8 focused unit tests, security-patch idempotence test and 3 focused Electron interaction checks. Settings and Modeling screenshots inspected at 1440×900 and 1100×760.
+- [x] Packaged restart reopens the real rigged model; vertex skinning and embedded images inspected. Worker cancellation and installed-runtime recheck passed in the packaged application.
+- [ ] Human-character quality checks, GPU 1 inference, existing-skeleton and voxel-cleanup live cases; automatic Unreal IK retargeting. Experimental UniMate AI generation is covered below. FBX import/export and clip playback are covered by the following delivery slice.
+
+### Rig testing and Unreal delivery (2026-09-30)
+- [x] Managed rig inspection, joint/weighted primitive/clip counts, clear completed SkinTokens status without deleting assets, separate two-second joint-motion test output.
+- [x] GLB animation selection/play/pause/scrub/rest reset and skeleton overlay; rigged GLB export and standalone Blender Unreal FBX export with clips, base textures, vertex colors and baked centimeter coordinates.
+- [x] Real app joint test and deformation playback on the 47-joint SkinTokens giraffe; FBX imported in Unreal 5.8.2 with 47 bones, two-second animation, embedded textures and 351.07 cm height. Saved Unreal assets reopened and joint rotation inspected. Both app viewport screenshots inspected.
+- [x] Local AI motion research and upstream code audit: UniMate preferred experimental custom-topology candidate; HY-Motion human-only alternative; AnyTop / SinMDM constraints recorded in docs/modeling-animation.md.
+- [x] Typecheck/build, 10 focused unit checks and four Electron regressions passed; Windows installer `2.0.0+20260930.211017` built. Packaged app real joint test, playback, GLB / FBX export and completed-status clearing passed; both packaged viewport screenshots inspected. A new packaged process reopened and played the saved animated rig.
+- [x] UniMate isolated auto setup, pinned rest-only custom-rig inference, anatomical joint labels, managed original-scale animated GLBs, 16 action/custom prompt presets, GPU/seed/guidance/in-place/loop controls, cancellation and clear status. Real Walk / Run inference, playback and app FBX export passed on the 47-joint giraffe; UE 5.8.2 imports the AI Run clip with textures and centimeter scale.
+- [x] UniMate typecheck, 12 focused unit tests and four Electron regressions; installer `2.0.0+20260930.221330`. Packaged AI playback/GLB/FBX export, installed runtime check, owned generation cancellation and status clear retain saved assets. UE AI clip reopened with changing shoulder rotations. Both packaged viewport screenshots inspected.
+- [ ] Natural gait/foot-contact quality, human/other rig live cases, GPU 1 inference, longer/batched motion and automatic IK retargeting. Current model remains experimental; generic-bone giraffe legs need review.
+- [ ] Human rig quality, multiple-clip FBX / new Interchange importer cases, full PBR shader reconstruction and automatic Unreal IK retargeting. Separate previous SkinTokens GPU / existing-skeleton cases remain open.
+
+### Ref2VA attachment visibility (2026-09-30)
+- [x] H3 Character/Reference pickers show managed thumbnails, selected states and active record-media counts. Properties lists the deduplicated attached media, source records and image/video/audio ordering; unavailable media and selected records without media are explicit. Uses existing canonical draft and approved-media fallback; workflow/compiler unchanged.
+- [x] Typecheck/build, 15 focused workflow/readiness/record-media unit tests and 2 Electron attachment/Character Studio checks passed. Attachment deduplication, detach and restart persistence verified; screenshots inspected at 1440x900 and 1100x760. Mock UI checks do not establish a new live-generation milestone.
+
+### Local runtime startup readiness (2026-09-30)
+- [x] Normal app startup checks SkinTokens and UniMate in the background, using their existing main-owned check operations. No installation/download or generation is started. Window startup continues independently; mock UI tests retain explicit runtime operations. Existing shutdown/cancellation and worker locks remain active.
+- [x] Typecheck, five focused unit tests and two Electron regressions passed; installer `2.0.0+20260930.232348` built. Real packaged startup and restart automatically verified both installed runtimes and detected both GPUs without opening Settings.
+
+### Human Walk calibration (2026-09-30)
+- [x] Diagnose the reported 52-joint black/red character with loop disabled; compare saved predicted features using FK and position IK. Add canonical IK/FK controls, conservative human anatomy/facing guidance, manual overrides and recognized 22-body-joint conditioning while preserving the full exported skeleton.
+- [x] Real app inference, packaged playback/restart, GLB/FBX export and both viewport screenshots; typecheck, nine focused unit tests, five Python anatomy checks and two Electron regressions. Installer `2.0.0+20260930.235244`; UE5.8.2 imports the latest Walk with 52 bones, two-second clip, textures and source-matching 99.63454 cm height.
+- [x] Revise Walk/Run movement prompts and research local human alternatives HY-Motion, MDM and GVHMR with hardware, retargeting and license constraints.
+- [ ] Natural gait certification, grounded feet/foot locking, knee pole control and revised-prompt live quality comparisons. Reduced reconstruction error does not establish a universally fixed limp.
+- [ ] Evaluate and integrate a human-specific alternative; HY-Motion is not installed, and automatic Unreal IK retargeting remains pending.
+
+### Human deformation repair (2026-09-30)
+- [x] Independently compare exported bone transforms with the reconstructed skeleton; isolate crossed/inverted leg targets and adjacent shoulder weight discontinuities on the reported 52-bone character.
+- [x] Canonical Human IK reconstruction option with recognized Walk/Run limb constraints and safe ordinary-IK fallback; independent optional local weight smoothing with UV-seam consistency, four normalized influences and original asset retention.
+- [x] Nine affected TypeScript checks, twelve Python motion checks, two Electron regressions, typecheck/build; real app-driven RTX 3090 Walk with both repairs, managed two-second GLB, restart playback and both viewport screenshot inspections. Sampled deformation improves substantially, but is not eliminated.
+- [ ] Natural gait acceptance, full foot locking, temporal limb-twist control, new Run/other-rig live cases and game-ready weight acceptance. Existing animation clips must be regenerated to use the repairs; previous sources and clips are retained.
+- [x] Installer `2.0.0+20261001.025646` built; packaged application reopens and plays the repaired 52-bone/two-second managed clip across fresh processes, retains both repair settings and checks the installed runtime. Production project assets remain untouched.
+
+### All-model FBX export and UE5 refinement (2026-10-01)
+- [x] Always-visible composer FBX button for viewed static, skeletal and animated models; canonical persisted UE5 inspector settings, bounded main-owned Blender conversion, source-preserving export.
+- [x] Centimeter height, static-only polygon reduction, triangulation, optional normal recalculation and animation inclusion; bone-display helpers excluded from geometry and scale measurement.
+- [x] Typecheck/build, 11 focused unit checks, four Electron checks and both actual viewport screenshots inspected. Real Blender reimport guards source mesh count, rest height, bones and animation omission.
+- [x] Real app exports imported/reopened in UE5.8.2 with Interchange: 180 cm static mesh reduced from 12 to 6 triangles; 52-bone character with textures and two-second Walk; matching skeletal export without a clip.
+- [ ] Collision presets, LOD chains, remeshing, full PBR material reconstruction, automatic Unreal IK retargeting and additional arbitrary-model/importer acceptance cases. Earlier animation/gait and Pixal3D gates remain open.
+- [x] Installer `2.0.0+20261001.232402` built; packaged static, animated and rest skeletal FBX exports passed with both viewport screenshots inspected. Packaged Blender script matches source.
+
+- [x] UE5 mannequin-height default: measured Manny rest height 180.543902 cm; default 180.544 cm in service/drafts, one-time migration of old zero defaults, custom/explicit source-scale persistence. Ten unit checks, three Electron checks and packaged export passed; real UE import/reopen matches within 0.0001 cm, retaining bones/clip. Installer 2.0.0+20261002.001042 built; both packaged viewport screenshots inspected.
+
+### Manual size and FBX compatibility (2026-10-01)
+- [x] Fractional manual height and source/mannequin reset actions; persisted UE5 / Unity / Blender profiles, auto / static / skeletal modes, 30/60 fps, embedded / portable external textures and UV-dependent tangents.
+- [x] Main-owned preflight before save dialog; weighted skeleton, static reduction, UV/tangent and morph checks. Static conversion bakes rest geometry and strips bones/clips; safe modifier settings preserve morphs.
+- [x] Eleven unit checks, three Electron checks, build/typecheck and packaged all-profile real exports passed. UE5 imported custom 211.75 cm / 52-bone / two-second character and 150.5 cm / 9,859-triangle static copy with external textures. Blender round-trip verifies Unity profile at 195.25 cm, 60 fps, bones, UVs, textures and two-second clip; real morph fixture preserved shapes at 163.25 cm. Both packaged viewport screenshots inspected.
+- [ ] Native Unity Editor import acceptance: installed 6000.4.8f1 lacks valid Editor license / headless entitlement. Humanoid avatar mapping, automatic IK retargeting, universal morph-animation / PBR acceptance, collision and LOD tools remain open.
+- [x] Installer 2.0.0+20261002.002944 built and packaged exports verified; production assets retained.
+
+### Automated Modeling turnaround and reviewed multiview (2026-10-01)
+- [x] Modeling inspector panel with canonical high-resolution LTX quality settings, automatic source-image use, main-owned exact-frame PNG extraction and resumable candidate lineage.
+- [x] Manual video/frame selection and reviewed front/left/back/right inputs; true Pixal3D multiview conditioning with separate masked crop branches and duplicate/project/missing-input validation. Source changes clear previous view selections.
+- [x] Twenty focused checks, build/typecheck and Electron automatic/manual extraction, selection and restart checks. Both Comfy MCP graph validations pass. Real app-driven 1024-square/four-second LTX video contains video/audio streams, 97 frames at 24 fps and twelve 1024-square candidates.
+- [x] New app-driven multiview GLB: 19,964 triangles with embedded base color, packed ORM and normal textures at explicit test budgets (1024 shape, 256 remesh, 20k target, 1k texture). Video, model and choices reopen after restart; Comfy MCP confirms both completions. Both viewport screenshots inspected; packaged manual full-resolution extraction, GLB/FBX export and reopening pass. Existing cancelled front-only Pixal3D gate was not retried.
+- [ ] Reliable full 360-degree orbit, character-case acceptance and multiview model-quality certification. The short live sample produced a partial orbit; back views were not fabricated or auto-approved. See docs/modeling-turnaround.md.
+- [x] Installer 2.0.0+20261002.010651 built and packaged real-output reopen/manual extraction/GLB/FBX checks passed. Existing LTX Save 4 views now filters video outputs when a candidate image is selected; affected Electron regressions retain both routes.
+
+### Modeling multiview wizard (2026-10-01)
+- [x] Replace the long turnaround inspector panel with a Radix modal: source selection/import, turntable settings and generation, candidate review/manual extraction and view assignment, then mesh/texture review and Render model. Back/Next and Save & close retain canonical drafts; existing-image views can skip turntable generation.
+- [x] Gate progression for missing/duplicate views, retain readiness and active-job submission guards, single-view mode and export controls. Typecheck/build, nine focused unit checks and two Electron regressions pass; saved settings/views survive restart, and screenshots inspected at 1440x900 and 1100x760.
+- [ ] Existing reliable full-orbit, character and model-quality acceptance gates remain open. This UI change does not modify workflow compilation or establish a new live-generation milestone.
+
+## Project and SQLite foundation — 2026-10-01
+
+Tracked in [project-storage-audit.md](../docs/project-storage-audit.md).
+
+- [x] Projects startup; explicit open/close/switch; flush drafts and reset transient tool state.
+- [x] Project descriptions, search/recent ordering, media/job/shared-record counts and reversible archive/restore with active-work guards.
+- [x] Separate project media/shared library; explicit copy with provenance and deduplication.
+- [x] SQLite migration 7, project indexes, busy timeout, scoped snapshots and cross-project draft/job/script assertions.
+- [x] Database health checks and online metadata backup; media packaging is explicitly separate.
+- [ ] Complete shared-reference link/unlink lifecycle and every remaining route/access audit.
+- [ ] Portable project export/import/restore, missing-media recovery and large-library checks.
+
+Verification: typecheck/build and 104 unit tests passed; 29 enabled Electron checks passed across the full run and final script rerun. Projects screenshots at 1440x900 and 1100x760 captured and inspected. Four existing opt-in live checks were not enabled; no new live workflow acceptance is claimed.
+
+## Bottom status bar VRAM control — 2026-10-01
+
+- [x] Compact Clear VRAM button beside GPU meters, with progress/request feedback and refreshed connection/device statistics.
+- [x] Named typed main/preload operation; verify the live queue is idle before POST /free with unload_models and free_memory. Preserve running/queued work; refuse active/uncertain local jobs and busy standalone workers.
+- [x] Typecheck/build, 9 focused memory/lifecycle tests, mock/offline Electron interaction and project startup regression passed. Live Electron busy guard checked against running ComfyUI; no live unload was sent during its model render. Screenshots captured and inspected at 1440x900 and 1100x760.
+
+ComfyUI endpoint provenance: https://github.com/Comfy-Org/ComfyUI/blob/master/server.py (post_free). ComfyUI applies the request asynchronously; feedback says requested, and other processes retain their own GPU allocations.

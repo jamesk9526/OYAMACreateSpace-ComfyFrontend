@@ -26,12 +26,12 @@ it('upgrades v4 lineage without losing existing rows and accepts Ripple derivati
     let store = new Store(root);
     const project = store.db.prepare('SELECT id FROM projects LIMIT 1').get().id;
     for (const id of ['source', 'old', 'new']) store.db.prepare('INSERT INTO assets VALUES(?,?,?,?)').run(id, project, id + '.mp4', JSON.stringify({ id, projectId: project }));
-    store.db.exec("DROP TABLE movie_timelines; ALTER TABLE asset_derivations RENAME TO asset_derivations_v5; CREATE TABLE asset_derivations(asset_id TEXT PRIMARY KEY REFERENCES assets(id) ON DELETE CASCADE,parent_asset_id TEXT NOT NULL REFERENCES assets(id),operation TEXT NOT NULL CHECK(operation IN ('frame','clip','continue')),data TEXT NOT NULL); DROP TABLE asset_derivations_v5; PRAGMA user_version=4;");
+    store.db.exec("DROP TABLE project_metadata; DROP TABLE asset_copies; DROP INDEX assets_project_id; DROP INDEX jobs_project_id; DROP INDEX derivations_parent_operation; DROP INDEX scripts_project_id; DROP INDEX project_records_record_id; DROP TABLE movie_timelines; ALTER TABLE asset_derivations RENAME TO asset_derivations_v5; CREATE TABLE asset_derivations(asset_id TEXT PRIMARY KEY REFERENCES assets(id) ON DELETE CASCADE,parent_asset_id TEXT NOT NULL REFERENCES assets(id),operation TEXT NOT NULL CHECK(operation IN ('frame','clip','continue')),data TEXT NOT NULL); DROP TABLE asset_derivations_v5; PRAGMA user_version=4;");
     const old = JSON.stringify({ operation: 'continue', jobId: 'existing-job', start: 0, end: 3 });
     store.db.prepare('INSERT INTO asset_derivations VALUES(?,?,?,?)').run('old', 'source', 'continue', old);
     store.close();
     store = new Store(root);
-    assert.equal(store.db.pragma('user_version', { simple: true }), 6);
+    assert.equal(store.db.pragma('user_version', { simple: true }), 7);
     assert.equal(store.db.prepare('SELECT data FROM asset_derivations WHERE asset_id=?').get('old').data, old);
     store.db.prepare('INSERT INTO asset_derivations VALUES(?,?,?,?)').run('new', 'source', 'ripple', JSON.stringify({ operation: 'ripple' }));
     assert.equal(store.db.prepare('SELECT COUNT(*) AS n FROM asset_derivations').get().n, 2);

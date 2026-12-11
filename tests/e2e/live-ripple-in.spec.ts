@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -67,6 +68,7 @@ test('real Ripple uses a nonzero source In frame', async () => {
   const app = await electron.launch({ args: ['.'], env });
   try {
     const page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByText('ComfyUI Connected', { exact: true })).toBeVisible({
       timeout: 30000,
     });
@@ -87,6 +89,7 @@ test('real Ripple uses a nonzero source In frame', async () => {
       return window.oyama.importMedia({ projectId: snapshot.projects[0].id });
     });
     await page.reload();
+    await openFirstProject(page);
     await expect(page.getByText('ComfyUI Connected', { exact: true })).toBeVisible();
     await page.getByLabel('Tool mode').selectOption({ label: 'LTX Ripple · Video Edit' });
     await page.getByLabel('Ripple width').fill('256');

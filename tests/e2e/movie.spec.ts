@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -23,6 +24,7 @@ test('Movie imports and hovers media, drops clips onto tracks, scrubs, and resto
   let app = await electron.launch({ args: ['.'], env });
   try {
     const page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
     await page.locator('.navitem').filter({ hasText: 'Movie' }).click();
     await app.evaluate(
@@ -172,6 +174,7 @@ test('Movie imports and hovers media, drops clips onto tracks, scrubs, and resto
     await app.close();
     app = await electron.launch({ args: ['.'], env });
     const reopened = await app.firstWindow();
+    await openFirstProject(reopened);
     await reopened.getByText('Mock ComfyUI', { exact: true }).waitFor();
     await reopened.locator('.navitem').filter({ hasText: 'Movie' }).click();
     await expect(reopened.locator('.movie-timeline-clip')).toHaveCount(1);

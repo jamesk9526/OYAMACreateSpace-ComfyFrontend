@@ -17,7 +17,8 @@ import {
 } from '../../stores';
 import { h3Availability, h3Defaults, type H3Settings } from './definition';
 import { effectiveSteps, h3Frames } from './workflow';
-import { activeRecordAssetIds } from '../../../shared/record-media';
+import { activeRecordAssetIds, recordCover } from '../../../shared/record-media';
+import { AssetThumbnail } from '../../components/LibraryImageGenerator';
 
 export function useH3(): H3Settings {
   const projectId = useShell((s) => s.projectId);
@@ -114,6 +115,7 @@ export function H3Inspector() {
           · seed: {s.seed}
         </p>
       </Section>
+      {s.mode === 'reference' && <AttachedReferences />}
       {s.mode === 'reference' && (
         <Section title="Reference identity">
           <Field label="Reference image sizing">
@@ -222,12 +224,80 @@ export function H3Inspector() {
     </>
   );
 }
+function AttachedReferences() {
+  const s = useH3();
+  const assets = useLibrary((v) => v.assets);
+  const records = useLibrary((v) => v.records);
+  const selectedIds = [...s.characterIds, ...s.locationIds, ...s.wardrobeIds];
+  const selected = selectedIds.flatMap((id) => {
+    const record = records.find((item) => item.id === id);
+    return record ? [record] : [];
+  });
+  const sources = new Map<string, string[]>();
+  for (const id of s.references) sources.set(id, ['Direct reference']);
+  for (const record of selected)
+    for (const id of activeRecordAssetIds(record, assets))
+      sources.set(id, [...(sources.get(id) || []), `${record.kind}: ${record.name}`]);
+  const labels = { image: 0, video: 0, audio: 0 };
+  return (
+    <Section title="Attached references">
+      <div className="h3-attached-references" aria-label="Attached references">
+        {!sources.size && (
+          <p className="muted">
+            No reference media attached. Select a character or reference below.
+          </p>
+        )}
+        {[...sources].map(([id, owners]) => {
+          const asset = assets.find((item) => item.id === id);
+          const usable = asset && !asset.missing && asset.kind !== 'model';
+          const tag = usable
+            ? `${asset.kind} ${++labels[asset.kind as keyof typeof labels]}`
+            : 'Unavailable';
+          return (
+            <div className="h3-reference-row" key={id}>
+              <AssetThumbnail asset={asset} className="h3-reference-thumb" />
+              <span className="h3-reference-copy">
+                <strong>{asset?.name || 'Missing reference'}</strong>
+                <small>{owners.join(' · ')}</small>
+                <small className={usable ? 'h3-attached-status' : 'validation'}>
+                  {usable ? `Attached · ${tag}` : 'Unavailable · remove or replace reference'}
+                </small>
+              </span>
+            </div>
+          );
+        })}
+        {selected
+          .filter((record) => !activeRecordAssetIds(record, assets).length)
+          .map((record) => (
+            <p className="validation" key={record.id}>
+              {record.name} · selected, no available reference media
+            </p>
+          ))}
+        {selectedIds
+          .filter((id) => !records.some((record) => record.id === id))
+          .map((id) => (
+            <p className="validation" key={id}>
+              Selected library record is missing.
+            </p>
+          ))}
+      </div>
+      <button className="smallbtn" onClick={() => useShell.setState({ composerTab: 'Character' })}>
+        Choose characters
+      </button>{' '}
+      <button className="smallbtn" onClick={() => useShell.setState({ composerTab: 'References' })}>
+        Edit references
+      </button>
+    </Section>
+  );
+}
 function ReferenceEditor() {
   const s = useH3();
   const assets = useLibrary((v) => v.assets);
   const records = useLibrary((v) => v.records);
   const projectId = useShell((v) => v.projectId);
-  const available = assets.filter((a) => !a.missing && (!a.projectId || a.projectId === projectId));
+  const available = assets.filter(
+    (a) => !a.missing && a.kind !== 'model' && (!a.projectId || a.projectId === projectId),
+  );
   const attachedBy = new Map<string, string[]>();
   for (const record of records) {
     if (![...s.characterIds, ...s.locationIds, ...s.wardrobeIds].includes(record.id)) continue;
@@ -267,27 +337,36 @@ function ReferenceEditor() {
             </p>
           )}
           <div className="reference-list">
-            {available.map((a) => (
-              <label key={a.id} className="chip">
-                <input
-                  type="checkbox"
-                  checked={s.references.includes(a.id) || attachedBy.has(a.id)}
-                  disabled={attachedBy.has(a.id)}
-                  onChange={(e) =>
-                    patchDraft({
-                      ...(e.target.checked ? { mode: 'reference' } : {}),
-                      references: e.target.checked
-                        ? [...s.references, a.id]
-                        : s.references.filter((id) => id !== a.id),
-                    })
-                  }
-                />
-                {a.name}
-                {attachedBy.has(a.id) && (
-                  <span className="muted"> · {attachedBy.get(a.id)!.join(', ')}</span>
-                )}
-              </label>
-            ))}
+            {available
+              .filter((a) => a.kind !== 'model')
+              .map((a) => (
+                <label
+                  key={a.id}
+                  className={`chip h3-reference-choice ${s.references.includes(a.id) || attachedBy.has(a.id) ? 'selected' : ''}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={s.references.includes(a.id) || attachedBy.has(a.id)}
+                    disabled={attachedBy.has(a.id)}
+                    onChange={(e) =>
+                      patchDraft({
+                        ...(e.target.checked ? { mode: 'reference' } : {}),
+                        references: e.target.checked
+                          ? [...s.references, a.id]
+                          : s.references.filter((id) => id !== a.id),
+                      })
+                    }
+                  />
+                  <AssetThumbnail asset={a} className="h3-reference-thumb" />
+                  <span className="h3-reference-copy">
+                    {a.name}
+                    <small>{a.kind}</small>
+                  </span>
+                  {attachedBy.has(a.id) && (
+                    <span className="muted"> · {attachedBy.get(a.id)!.join(', ')}</span>
+                  )}
+                </label>
+              ))}
             {!available.length && (
               <span className="muted">Import an image, video, or audio reference below.</span>
             )}
@@ -312,7 +391,10 @@ function CharacterEditor() {
                 ? 'locationIds'
                 : 'wardrobeIds';
           return (
-            <label className="chip" key={record.id}>
+            <label
+              className={`chip h3-reference-choice ${s[key].includes(record.id) ? 'selected' : ''}`}
+              key={record.id}
+            >
               <input
                 type="checkbox"
                 checked={s[key].includes(record.id)}
@@ -330,7 +412,14 @@ function CharacterEditor() {
                   })
                 }
               />
-              {record.name} <span className="muted">{record.kind}</span>
+              <AssetThumbnail asset={recordCover(record, assets)} className="h3-reference-thumb" />
+              <span className="h3-reference-copy">
+                {record.name}
+                <small>
+                  {record.kind} · {activeRecordAssetIds(record, assets).length} references
+                  {s[key].includes(record.id) ? ' · Selected' : ''}
+                </small>
+              </span>
             </label>
           );
         })}

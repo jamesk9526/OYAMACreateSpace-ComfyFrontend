@@ -2,11 +2,50 @@ import { z } from 'zod';
 import type { ModuleDefinition } from '../../../shared/modules';
 import type { Readiness } from '../../../shared/domain';
 import graph from './graph.json';
+import { motionActions, motionPrompt } from '../../../shared/animation';
+import { ue5DraftFields } from '../../../shared/model-export';
 export const modelingSchema = z.object({
+  ...ue5DraftFields,
+  modelInput: z.enum(['single', 'multiview']).default('single'),
+  viewImages: z
+    .object({
+      front: z.string().uuid().nullable().default(null),
+      left: z.string().uuid().nullable().default(null),
+      back: z.string().uuid().nullable().default(null),
+      right: z.string().uuid().nullable().default(null),
+    })
+    .default({ front: null, left: null, back: null, right: null }),
+  turnaroundSize: z.union([z.literal(768), z.literal(1024), z.literal(1536)]).default(1024),
+  turnaroundDuration: z.number().int().min(4).max(15).default(8),
+  turnaroundSamples: z.number().int().min(4).max(24).default(12),
+  turnaroundDirection: z.enum(['clockwise', 'counterclockwise']).default('clockwise'),
+  turnaroundVideo: z.string().uuid().nullable().default(null),
+  motionAction: z.enum(motionActions).default('Walk'),
+  motionPrompt: z.string().max(1000).default(motionPrompt('Walk', 'mixamo')),
+  motionBodyType: z.enum(['mixamo', 'truebones', 'objaverse']).default('mixamo'),
+  motionGpu: z.number().int().min(0).max(15).default(0),
+  motionSeed: z.number().int().min(0).max(2147483647).default(42),
+  motionGuidance: z.number().min(1).max(10).default(3),
+  motionInPlace: z.boolean().default(true),
+  motionLoop: z.boolean().default(true),
+  motionReconstruction: z.enum(['ik', 'fk', 'human-ik']).default('human-ik'),
+  motionAutoAnatomy: z.boolean().default(true),
+  motionSmoothSkinWeights: z.boolean().default(false),
+  motionJointLabels: z.string().max(8000).default(''),
   mode: z.enum(['character', 'asset']).default('asset'),
   look: z.enum(['realistic', 'animated']).default('realistic'),
   description: z.string().max(4000).default(''),
+  autoAugment: z.boolean().default(true),
+  pose: z.enum(['a', 't', 'none']).default('a'),
+  imageView: z.enum(['auto', 'front', 'three-quarter', 'side', 'back']).default('auto'),
+  assetCategory: z.enum(['prop', 'vehicle', 'building', 'environment']).default('prop'),
+  imageBackground: z.enum(['white', 'gray', 'dark']).default('white'),
+  imageLighting: z.enum(['studio', 'flat']).default('studio'),
   sourceImage: z.string().uuid().nullable().default(null),
+  rigSource: z.string().uuid().nullable().default(null),
+  rigGpu: z.number().int().min(0).max(15).default(0),
+  rigUseSkeleton: z.boolean().default(false),
+  rigPostprocess: z.boolean().default(false),
   seed: z
     .string()
     .regex(/^(Random|\d{1,10})$/)
@@ -58,7 +97,7 @@ export const modelingDefinition: ModuleDefinition = {
   title: 'Modeling',
   kind: 'generator',
   description: 'Pixal3D image to textured 3D asset',
-  capabilities: ['image-to-3d'],
+  capabilities: ['image-to-3d', 'multiview-to-3d'],
   settingsSchema: modelingSchema,
   defaults: modelingDefaults,
   availability: modelingAvailability,

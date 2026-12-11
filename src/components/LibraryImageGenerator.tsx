@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image as ImageIcon, Sparkles } from 'lucide-react';
 import type { Asset, Job, LibraryImageRequest } from '../../shared/domain';
 import {
@@ -54,6 +54,7 @@ export function LibraryImageGenerator({
   onPrepare,
   onUse,
   onBack,
+  promptAugmentation,
 }: {
   target: Target;
   prompt: string;
@@ -62,6 +63,7 @@ export function LibraryImageGenerator({
   onPrepare?: () => Promise<void>;
   onUse?: (asset: Asset) => void;
   onBack?: () => void;
+  promptAugmentation?: { enabled: boolean; apply: (prompt: string) => string };
 }) {
   const projectId = useShell((state) => state.projectId);
   const readiness = useSettings((state) => state.readiness);
@@ -74,6 +76,10 @@ export function LibraryImageGenerator({
     height,
   });
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (promptAugmentation?.enabled)
+      setValues((current) => ({ ...current, prompt: promptAugmentation.apply(current.prompt) }));
+  }, [promptAugmentation]);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const selected = jobs.find((job) => job.id === selectedJobId) || jobs[0];
   const output = assets.find((asset) => asset.id === selected?.assetIds[0]);
@@ -104,7 +110,7 @@ export function LibraryImageGenerator({
         await onPrepare?.();
         const asset = await window.oyama.useLibraryImage(selected.id);
         await refreshLibrary();
-        onUse?.(asset);
+        if (useShell.getState().projectId === projectId) onUse?.(asset);
       });
     } finally {
       setBusy(false);
@@ -127,6 +133,16 @@ export function LibraryImageGenerator({
           onChange={(event) => update({ prompt: event.target.value })}
         />
       </Field>
+      {promptAugmentation && (
+        <button
+          type="button"
+          className="smallbtn"
+          disabled={busy}
+          onClick={() => update({ prompt: promptAugmentation.apply(values.prompt) })}
+        >
+          Augment prompt
+        </button>
+      )}
       <div className="split">
         <Field label="Profile">
           <select

@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -11,6 +12,7 @@ test('settings routing and custom Native/Turbo steps persist across restart', as
   delete env.ELECTRON_RUN_AS_NODE;
   let app = await electron.launch({ args: ['.'], env });
   let page = await app.firstWindow();
+  await openFirstProject(page);
   const close = async () => {
     await page
       .getByRole('button', { name: 'Close window' })
@@ -32,7 +34,9 @@ test('settings routing and custom Native/Turbo steps persist across restart', as
       page.getByLabel('Video / image VAE device').locator('option[value="cpu"]'),
     ).toHaveCount(0);
     await page.getByRole('button', { name: 'Save & test connection' }).click();
-    await expect(page.getByRole('status')).toContainText('Settings saved');
+    await expect(page.getByRole('status').filter({ hasText: 'Settings saved' })).toContainText(
+      'Settings saved',
+    );
     await page.screenshot({ path: 'artifacts/settings-1440.png' });
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1100, 760));
     await page.screenshot({ path: 'artifacts/settings-1100.png' });
@@ -61,6 +65,7 @@ test('settings routing and custom Native/Turbo steps persist across restart', as
     await close();
     app = await electron.launch({ args: ['.'], env });
     page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
     await page.keyboard.press('Alt+f');
     await page.getByRole('menuitem', { name: /^Settings/ }).click();

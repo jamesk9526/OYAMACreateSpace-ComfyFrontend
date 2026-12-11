@@ -53,12 +53,14 @@ export function Modal({
   open,
   onClose,
   description,
+  className,
 }: {
   title: string;
   children: ReactNode;
   open: boolean;
   onClose(): void;
   description?: string;
+  className?: string;
 }) {
   return (
     <Dialog.Root
@@ -69,7 +71,7 @@ export function Modal({
     >
       <Dialog.Portal>
         <Dialog.Overlay className="modal-overlay" />
-        <Dialog.Content className="modal">
+        <Dialog.Content className={`modal ${className || ''}`}>
           <Dialog.Title>{title}</Dialog.Title>
           <Dialog.Description className="muted">
             {description || 'Manage your CreateSpace workspace.'}

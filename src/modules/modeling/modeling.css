@@ -25,7 +25,33 @@
 }
 .model-viewport {
   position: absolute;
-  inset: 40px 0 28px;
+  inset: 40px 0 72px;
+}
+.model-playback {
+  position: absolute;
+  bottom: 29px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+}
+.model-playback .control {
+  width: 150px;
+  max-width: 35%;
+}
+.model-playback input {
+  width: 100px;
+  min-width: 40px;
+  flex: 1;
+  accent-color: var(--lime);
+}
+.rig-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 .model-preview-status {
   position: absolute;
@@ -73,4 +99,138 @@
 }
 .modeling-input > .field {
   margin: 0;
+}
+.turnaround-source {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+}
+.turnaround-video {
+  width: 100%;
+  max-height: 180px;
+  background: var(--bg);
+}
+.turnaround-frames {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  max-height: 238px;
+  overflow-y: auto;
+}
+.turnaround-frame {
+  display: block;
+  width: 100%;
+  padding: 2px;
+  min-width: 0;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+}
+.turnaround-frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.turnaround-frame span {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+}
+.turnaround-frame[aria-pressed='true'] {
+  border-color: var(--lime);
+}
+
+.modal.turnaround-modal {
+  z-index: 61;
+  width: min(760px, 90vw);
+  height: min(740px, 85vh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 16px;
+}
+.turnaround-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.turnaround-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 8px;
+  color: var(--muted);
+  background: var(--panel2);
+  font-size: 10px;
+}
+.turnaround-steps li[aria-current='step'] {
+  color: var(--lime);
+  box-shadow: inset 0 2px var(--lime);
+}
+.turnaround-steps li span {
+  font-weight: 700;
+}
+.turnaround-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 4px 8px;
+}
+.turnaround-body h3 {
+  font-size: 12px;
+  margin: 2px 0 10px;
+}
+.turnaround-modal .turnaround-source {
+  display: block;
+  width: 180px;
+  height: 180px;
+  margin: 10px auto;
+}
+.turnaround-modal .turnaround-video {
+  max-height: 200px;
+}
+.turnaround-modal .turnaround-frames {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-height: 270px;
+  margin: 8px 0;
+}
+.turnaround-modal .turnaround-frame img {
+  max-height: 120px;
+}
+.turnaround-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.turnaround-actions > span {
+  margin-right: auto;
+}
+.turnaround-actions .generate {
+  margin-left: 0;
+}
+
+.turnaround-modal .propsection .props {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+.turnaround-modal .propsection .props > p {
+  grid-column: 1 / -1;
+}
+.turnaround-status {
+  margin: 6px 0;
+  flex-shrink: 0;
+}
+
+.modal-overlay:has(+ .turnaround-modal) {
+  z-index: 60;
 }

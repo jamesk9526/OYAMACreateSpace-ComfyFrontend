@@ -8,3 +8,5 @@ test-results/
 playwright-report/
 *.log
 *.tsbuildinfo
+__pycache__/
+*.py[cod]

@@ -16,7 +16,7 @@ import {
   PhotoEditInspector,
   PhotoEditWorkspace,
 } from '../modules/photo-edit/ui';
-import { ProjectsWorkspace } from '../modules/projects';
+import { ProjectsWorkspace, ProjectsInspector } from '../modules/projects';
 import { AssetsWorkspace } from '../modules/assets';
 import { CharactersWorkspace } from '../modules/characters';
 import { LocationsWorkspace } from '../modules/locations';
@@ -81,7 +81,11 @@ export const modules: Record<string, WorkspaceModule> = {
     Composer: PhotoEditComposer,
     Inspector: PhotoEditInspector,
   },
-  projects: { definition: definition('projects', 'Projects'), Workspace: ProjectsWorkspace },
+  projects: {
+    definition: definition('projects', 'Projects'),
+    Workspace: ProjectsWorkspace,
+    Inspector: ProjectsInspector,
+  },
   continue: {
     definition: continueDefinition,
     Workspace: ContinueWorkspace,

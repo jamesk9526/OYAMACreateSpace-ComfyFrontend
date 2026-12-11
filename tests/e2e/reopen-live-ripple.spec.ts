@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 
 test.skip(!process.env.OYAMA_LIVE_RIPPLE_DATA, 'Requires a previously rendered Ripple fixture.');
@@ -15,6 +16,7 @@ test('reopens the real nonzero-In Ripple output', async () => {
   const app = await electron.launch({ args: ['.'], env });
   try {
     const page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.locator('.app')).toBeVisible({ timeout: 30000 });
     const output = await page.evaluate(async () => {
       const snapshot = await window.oyama.load();

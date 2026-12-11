@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -48,6 +49,7 @@ test('real Continue blend renders managed media and reopens after restart', asyn
   let app = await electron.launch({ args: ['.'], env });
   try {
     let page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByText('ComfyUI Connected', { exact: true })).toBeVisible({
       timeout: 30000,
     });
@@ -70,6 +72,7 @@ test('real Continue blend renders managed media and reopens after restart', asyn
       });
     });
     await page.reload();
+    await openFirstProject(page);
     await expect(page.getByText('ComfyUI Connected', { exact: true })).toBeVisible();
     await page.getByLabel('Tool mode').selectOption({ label: 'Continue / Extend' });
     await page.getByLabel('Continue width').fill('256');
@@ -105,6 +108,7 @@ test('real Continue blend renders managed media and reopens after restart', asyn
     await app.close();
     app = await electron.launch({ args: ['.'], env });
     page = await app.firstWindow();
+    await openFirstProject(page);
     const reopened = await page.evaluate(
       async (id) => (await window.oyama.load()).assets.find((asset) => asset.id === id),
       result.joined!.id,

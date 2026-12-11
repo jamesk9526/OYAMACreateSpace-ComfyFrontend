@@ -74,7 +74,30 @@ export const recordSchema = z.object({
   accuracyNotes: z.string().max(4000).optional(),
 });
 export type LibraryRecord = z.infer<typeof recordSchema>;
-export type Project = { id: string; name: string; createdAt: string };
+export type Project = {
+  id: string;
+  name: string;
+  createdAt: string;
+  description?: string;
+  updatedAt?: string;
+  lastOpenedAt?: string | null;
+  archivedAt?: string | null;
+  assetCount?: number;
+  jobCount?: number;
+  activeJobCount?: number;
+  recordCount?: number;
+};
+export type DatabaseStatus = {
+  engine: string;
+  schemaVersion: number;
+  journalMode: string;
+  foreignKeys: boolean;
+  integrity: string[];
+  foreignKeyViolations: number;
+  projectCount: number;
+  assetCount: number;
+  jobCount: number;
+};
 export type Asset = {
   id: string;
   projectId: string | null;
@@ -95,6 +118,7 @@ export type Asset = {
   };
   media?: MediaProbe;
   parentAssetId?: string;
+  copiedFromAssetId?: string;
   derivation?: {
     operation: 'frame' | 'clip' | 'continue' | 'ripple';
     start: number;
@@ -230,6 +254,36 @@ export const clipRequestSchema = z
   .refine((value) => value.end > value.start, 'Clip end must follow start');
 export type ClipRequest = z.infer<typeof clipRequestSchema>;
 export interface DesktopAPI {
+  motionStatus(): Promise<import('./animation').MotionStatus>;
+  setupMotion(gpu: number): Promise<import('./animation').MotionStatus>;
+  checkMotion(gpu: number): Promise<import('./animation').MotionStatus>;
+  cancelMotion(): Promise<void>;
+  clearMotionStatus(): Promise<import('./animation').MotionStatus>;
+  generateMotion(
+    request: import('./animation').MotionRequest,
+  ): Promise<import('./animation').MotionStatus>;
+  skinTokensStatus(): Promise<import('./skintokens').SkinTokensStatus>;
+  setupSkinTokens(gpu: number): Promise<import('./skintokens').SkinTokensStatus>;
+  checkSkinTokens(gpu: number): Promise<import('./skintokens').SkinTokensStatus>;
+  cancelSkinTokens(): Promise<void>;
+  clearSkinTokensStatus(): Promise<import('./skintokens').SkinTokensStatus>;
+  inspectModelRig(
+    request: import('zod').infer<typeof import('./rig-tools').rigAssetSchema>,
+  ): Promise<import('./rig-tools').RigInfo>;
+  createRigTest(
+    request: import('zod').infer<typeof import('./rig-tools').rigTestSchema>,
+  ): Promise<Asset>;
+  exportRiggedModel(
+    request: import('zod').infer<typeof import('./rig-tools').rigExportSchema>,
+  ): Promise<boolean>;
+  exportModelFbx(request: import('./model-export').ModelFbxExport): Promise<boolean>;
+  inspectModelExport(request: {
+    assetId: string;
+    projectId: string;
+  }): Promise<import('./model-export').ModelExportInfo>;
+  rigSkinTokens(
+    request: import('./skintokens').SkinTokensRig,
+  ): Promise<import('./skintokens').SkinTokensStatus>;
   listContinuationScripts(projectId: string): Promise<ContinuationScript[]>;
   saveContinuationScript(script: ContinuationScriptInput): Promise<ContinuationScript>;
   runContinuationScript(scriptId: string, targetBeatId: string): Promise<Job>;
@@ -237,7 +291,13 @@ export interface DesktopAPI {
   diagnostics(): Promise<Diagnostics>;
   exportLogs(): Promise<void>;
   reportRendererLog(entry: { level: 'info' | 'warn' | 'error'; message: string }): Promise<void>;
-  load(): Promise<Bootstrap>;
+  load(projectId?: string | null): Promise<Bootstrap>;
+  openProject(id: string): Promise<Bootstrap>;
+  updateProject(id: string, input: { name: string; description: string }): Promise<Project>;
+  archiveProject(id: string, archived: boolean): Promise<Project>;
+  databaseStatus(): Promise<DatabaseStatus>;
+  backupDatabase(): Promise<boolean>;
+  copyAssetToProject(request: { projectId: string; assetId: string }): Promise<Asset>;
   createProject(name: string): Promise<Project>;
   renameProject(id: string, name: string): Promise<Project>;
   saveRecord(record: LibraryRecord): Promise<LibraryRecord>;
@@ -257,6 +317,7 @@ export interface DesktopAPI {
   loadMovieTimeline(projectId: string): Promise<MovieTimeline>;
   saveMovieTimeline(timeline: MovieTimeline): Promise<MovieTimeline>;
   checkConnection(): Promise<Readiness>;
+  clearVram(): Promise<void>;
   generate(draft: Draft): Promise<Job>;
   generateLibraryImage(request: LibraryImageRequest): Promise<Job>;
   useLibraryImage(jobId: string): Promise<Asset>;
@@ -267,6 +328,29 @@ export interface DesktopAPI {
   onEvent(callback: (event: AppEvent) => void): () => void;
 }
 export const ipcChannels = [
+  'openProject',
+  'updateProject',
+  'archiveProject',
+  'databaseStatus',
+  'backupDatabase',
+  'copyAssetToProject',
+  'motionStatus',
+  'setupMotion',
+  'checkMotion',
+  'cancelMotion',
+  'clearMotionStatus',
+  'generateMotion',
+  'skinTokensStatus',
+  'setupSkinTokens',
+  'checkSkinTokens',
+  'cancelSkinTokens',
+  'clearSkinTokensStatus',
+  'inspectModelRig',
+  'createRigTest',
+  'exportRiggedModel',
+  'exportModelFbx',
+  'inspectModelExport',
+  'rigSkinTokens',
   'listContinuationScripts',
   'saveContinuationScript',
   'runContinuationScript',
@@ -294,6 +378,7 @@ export const ipcChannels = [
   'loadMovieTimeline',
   'saveMovieTimeline',
   'checkConnection',
+  'clearVram',
   'generate',
   'generateLibraryImage',
   'useLibraryImage',

@@ -55,6 +55,7 @@ export function ToolSwitcher() {
       <select
         className="control"
         aria-label="Tool category"
+        disabled={!projectId}
         value={category}
         onChange={(e) => select(tools.findIndex((tool) => tool.category === e.target.value))}
       >
@@ -67,6 +68,7 @@ export function ToolSwitcher() {
       <select
         className="control"
         aria-label="Tool mode"
+        disabled={!projectId}
         value={selected ? String(tools.indexOf(selected)) : ''}
         onChange={(e) => select(Number(e.target.value))}
       >

@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -15,6 +16,7 @@ test('wardrobe creator saves, drafts a ZImage sheet, and survives restart', asyn
   let app = await electron.launch({ args: ['.'], env });
   try {
     let page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
     await page.locator('.navitem').filter({ hasText: 'Characters' }).click();
     await page.getByRole('button', { name: 'New character' }).click();
@@ -36,6 +38,7 @@ test('wardrobe creator saves, drafts a ZImage sheet, and survives restart', asyn
     await app.close();
     app = await electron.launch({ args: ['.'], env });
     page = await app.firstWindow();
+    await openFirstProject(page);
     await page.locator('.navitem').filter({ hasText: 'Wardrobe' }).click();
     await expect(page.locator('.record-row').filter({ hasText: 'Travel coat' })).toBeVisible();
     await page.locator('.record-row').filter({ hasText: 'Travel coat' }).click();
@@ -95,6 +98,7 @@ test('wardrobe creator saves, drafts a ZImage sheet, and survives restart', asyn
     await app.close();
     app = await electron.launch({ args: ['.'], env });
     page = await app.firstWindow();
+    await openFirstProject(page);
     await page.locator('.navitem').filter({ hasText: 'Wardrobe' }).click();
     await expect(page.getByText('Travel coat', { exact: true })).toBeVisible();
   } finally {

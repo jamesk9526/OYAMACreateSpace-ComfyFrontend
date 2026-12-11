@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -15,6 +16,7 @@ test('tool switcher, locked canvas, diagnostics and restart preserve canonical d
   let app = await electron.launch({ args: ['.'], env });
   try {
     let page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
     await expect(
       page.locator('.composer-tabs').getByRole('button', { name: 'References', exact: true }),
@@ -126,6 +128,7 @@ test('tool switcher, locked canvas, diagnostics and restart preserve canonical d
     await app.close();
     app = await electron.launch({ args: ['.'], env });
     page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByLabel('H3 width')).toHaveValue('576');
     await expect(page.getByLabel('H3 height')).toHaveValue('1024');
     await expect(page.getByLabel('Mode', { exact: true })).toHaveValue('reference');

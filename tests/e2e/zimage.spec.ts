@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -15,6 +16,7 @@ test('ZImage mock generation, persistence, first-frame handoff and global promot
   delete env.ELECTRON_RUN_AS_NODE;
   let app = await electron.launch({ args: ['.'], env });
   let page = await app.firstWindow();
+  await openFirstProject(page);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
@@ -53,6 +55,7 @@ test('ZImage mock generation, persistence, first-frame handoff and global promot
 
   app = await electron.launch({ args: ['.'], env });
   page = await app.firstWindow();
+  await openFirstProject(page);
   await page
     .locator('.navitem')
     .filter({ hasText: /^Image/ })

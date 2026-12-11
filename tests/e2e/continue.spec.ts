@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -15,6 +16,7 @@ test('Continue preserves source context, joins a managed beat and reopens it', a
   let app = await electron.launch({ args: ['.'], env });
   try {
     let page = await app.firstWindow();
+    await openFirstProject(page);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
@@ -115,6 +117,7 @@ test('Continue preserves source context, joins a managed beat and reopens it', a
     await app.close();
     app = await electron.launch({ args: ['.'], env });
     page = await app.firstWindow();
+    await openFirstProject(page);
     page.on('pageerror', (error) => errors.push(error.message));
     await page
       .locator('.navitem')

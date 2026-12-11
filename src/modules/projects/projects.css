@@ -1,0 +1,37 @@
+.project-filter {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0;
+}
+.project-filter .control {
+  flex: 1;
+  min-width: 0;
+}
+.project-filter button[aria-pressed='true'] {
+  border-color: var(--lime-line);
+  color: var(--lime);
+}
+.project-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding: 4px 0;
+}
+.project-row .record-row {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.project-row .record-row > span {
+  min-width: 0;
+}
+.project-row .record-row small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.project-description {
+  height: 90px;
+  resize: vertical;
+}

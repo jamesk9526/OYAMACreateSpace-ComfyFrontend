@@ -8,6 +8,7 @@ export const ltxNegative = 'pc game, console game, video game, cartoon, childish
 export const ltxSchema = z
   .object({
     mode: z.enum(['text', 'image', 'turnaround']).default('text'),
+    modelFrameSamples: z.number().int().min(4).max(24).nullable().default(null),
     orbitDirection: z.enum(['clockwise', 'counterclockwise']).default('clockwise'),
     profile: z.enum(['turbo', 'quality']).default('turbo'),
     prompt: z.string().max(20000).default(''),
@@ -40,6 +41,12 @@ export const ltxSchema = z
       }),
   })
   .superRefine((value, context) => {
+    if (value.modelFrameSamples !== null && value.mode !== 'turnaround')
+      context.addIssue({
+        code: 'custom',
+        path: ['modelFrameSamples'],
+        message: 'Model frames require turnaround mode.',
+      });
     if (value.mode !== 'text' && !value.firstFrame)
       context.addIssue({
         code: 'custom',

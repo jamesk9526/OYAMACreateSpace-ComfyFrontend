@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -11,6 +12,7 @@ test('long Ripple resumes a known failed chunk and reopens its managed assembly'
   delete env.ELECTRON_RUN_AS_NODE;
   let app = await electron.launch({ args: ['.'], env });
   let page = await app.firstWindow();
+  await openFirstProject(page);
   const close = async () => {
     await page
       .getByRole('button', { name: 'Close window' })
@@ -47,6 +49,7 @@ test('long Ripple resumes a known failed chunk and reopens its managed assembly'
       return source.id;
     });
     await page.reload();
+    await openFirstProject(page);
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
     await page.getByLabel('Tool mode').selectOption('5');
     await expect(page.getByLabel('Ripple edit mode')).toHaveValue('long');
@@ -92,6 +95,7 @@ test('long Ripple resumes a known failed chunk and reopens its managed assembly'
     await close();
     app = await electron.launch({ args: ['.'], env });
     page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
     const reopened = await page.evaluate(
       async (id) => (await window.oyama.load()).assets.find((asset) => asset.id === id),

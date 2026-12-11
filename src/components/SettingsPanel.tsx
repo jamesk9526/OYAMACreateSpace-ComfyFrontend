@@ -8,6 +8,8 @@ import {
 } from '../../shared/gpu-routing';
 import { checkConnection, useSettings } from '../stores';
 import { Field, Section } from './ui';
+import { SkinTokensSetup } from './SkinTokensSetup';
+import { MotionSetup } from './MotionSetup';
 
 export function SettingsPanel() {
   const saved = useSettings((state) => state.settings);
@@ -56,6 +58,8 @@ export function SettingsPanel() {
       }}
     >
       <div className="settings-scroll">
+        <SkinTokensSetup />
+        <MotionSetup />
         <Section title="ComfyUI engine">
           <Field label="ComfyUI address">
             <input

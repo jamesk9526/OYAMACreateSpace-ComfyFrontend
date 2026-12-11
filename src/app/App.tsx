@@ -55,7 +55,7 @@ function TitleBar() {
         <span>O</span>
       </div>
       <div className="apptitle">
-        OYAMA CreateSpace <span className="projectname">— {project?.name || 'Loading'}</span>
+        OYAMA CreateSpace <span className="projectname">— {project?.name || 'Projects'}</span>
       </div>
       <div className="title-spacer" />
       <button className="connection" onClick={() => useShell.setState({ modal: 'settings' })}>
@@ -111,11 +111,17 @@ function MenuBar({ resetLayout }: { resetLayout: () => void }) {
   const menuItems: Record<string, [string, () => void][]> = {
     File: [
       ['Projects…', () => navigate('projects')],
+      ['Close project', () => void guarded(() => useShell.getState().closeProject())],
       [
         'Import media…',
         () =>
           void guarded(async () => {
-            await window.oyama.importMedia({ projectId: useShell.getState().projectId });
+            const projectId = useShell.getState().projectId;
+            if (!projectId) {
+              navigate('projects');
+              return;
+            }
+            await window.oyama.importMedia({ projectId });
             await refreshLibrary();
           }),
       ],
@@ -197,6 +203,8 @@ function MenuBar({ resetLayout }: { resetLayout: () => void }) {
 function NavigationPanel() {
   const area = useShell((s) => s.area);
   const navigate = useShell((s) => s.navigate);
+  const projectId = useShell((s) => s.projectId);
+  const switching = useShell((s) => s.switching);
   const item = (
     label: string,
     id: string,
@@ -207,6 +215,7 @@ function NavigationPanel() {
     <button
       className={`navitem ${area === id ? 'active' : ''}`}
       key={label}
+      disabled={switching || (!projectId && !['projects', 'logs'].includes(id))}
       onClick={action || (() => navigate(id))}
     >
       <Icon className="navicon" size={14} />
@@ -294,14 +303,14 @@ function DocumentTabs() {
               ? ` — ${project?.name || 'Untitled'}`
               : ''}
           </button>
-          {id !== 'h3' && (
+          {id !== 'projects' && (
             <button
               aria-label={`Close ${modules[id]?.definition.title} tab`}
               className="tabclose"
               onClick={() =>
                 useShell.setState((s) => ({
                   tabs: s.tabs.filter((t) => t !== id),
-                  area: s.area === id ? 'h3' : s.area,
+                  area: s.area === id ? 'projects' : s.area,
                 }))
               }
             >
@@ -321,6 +330,7 @@ function WorkspaceHost({
   onComposerHeight: (height: number) => void;
 }) {
   const area = useShell((s) => s.area);
+  const projectId = useShell((s) => s.projectId);
   const module = modules[area] || modules.h3;
   const dragStart = useRef<number | null>(null);
   return (
@@ -333,7 +343,7 @@ function WorkspaceHost({
       }
     >
       <DocumentTabs />
-      <module.Workspace />
+      <module.Workspace key={`workspace:${projectId}:${area}`} />
       {module.Composer && (
         <div
           className="workspace-divider horizontal"
@@ -366,7 +376,7 @@ function WorkspaceHost({
           }}
         />
       )}
-      {module.Composer && <module.Composer />}
+      {module.Composer && <module.Composer key={`composer:${projectId}:${area}`} />}
     </main>
   );
 }
@@ -378,6 +388,7 @@ function Inspector({
   onMovieResize: (width: number) => void;
 }) {
   const area = useShell((s) => s.area);
+  const projectId = useShell((s) => s.projectId);
   const tab = useShell((s) => s.inspectorTab);
   const ready = useSettings((s) => s.readiness);
   const module = modules[area];
@@ -419,7 +430,7 @@ function Inspector({
           </Section>
         </>
       ) : module?.Inspector ? (
-        <module.Inspector />
+        <module.Inspector key={`${projectId}:${area}`} />
       ) : (
         <Section title="Workspace">
           <p className="muted">{module?.definition.description}</p>
@@ -436,6 +447,12 @@ function StatusBar() {
   const jobs = useJobs((s) => s.jobs);
   const readiness = useSettings((s) => s.readiness);
   const version = useSettings((s) => s.version);
+  const [clearing, setClearing] = useState(false);
+  const [memoryMessage, setMemoryMessage] = useState('');
+  const activeJobs = jobs.some((job) =>
+    ['preparing', 'submitting', 'queued', 'running', 'recovering', 'unknown'].includes(job.status),
+  );
+  const serverBusy = !!(readiness?.queue?.running || readiness?.queue?.pending);
   return (
     <footer className="status">
       <span>
@@ -465,6 +482,34 @@ function StatusBar() {
       ) : (
         <span>
           GPU <strong>Unavailable</strong>
+        </span>
+      )}
+      <button
+        className="smallbtn status-memory-button"
+        disabled={clearing || !readiness?.connected || activeJobs || serverBusy}
+        title="Unload cached ComfyUI models and release its unused GPU memory when the queue is idle"
+        onClick={() => {
+          setClearing(true);
+          setMemoryMessage('');
+          void guarded(async () => {
+            try {
+              await window.oyama.clearVram();
+              setMemoryMessage(
+                readiness?.mock ? 'Mock VRAM clear requested' : 'VRAM clear requested',
+              );
+              await new Promise((resolve) => setTimeout(resolve, 1200));
+              await checkConnection();
+            } finally {
+              setClearing(false);
+            }
+          });
+        }}
+      >
+        {clearing ? 'Clearing…' : 'Clear VRAM'}
+      </button>
+      {memoryMessage && (
+        <span role="status" className="status-memory-message">
+          {memoryMessage}
         </span>
       )}
       <span>

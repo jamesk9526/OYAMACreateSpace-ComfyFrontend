@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -15,6 +16,7 @@ test('LTX drafts, ZImage first-frame handoff, mock video and restart', async () 
   delete env.ELECTRON_RUN_AS_NODE;
   let app = await electron.launch({ args: ['.'], env });
   let page = await app.firstWindow();
+  await openFirstProject(page);
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
@@ -57,6 +59,7 @@ test('LTX drafts, ZImage first-frame handoff, mock video and restart', async () 
   await app.close();
   app = await electron.launch({ args: ['.'], env });
   page = await app.firstWindow();
+  await openFirstProject(page);
   await page
     .locator('.navitem')
     .filter({ hasText: /^LTX 2\.5 Video/ })

@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -15,6 +16,7 @@ test('managed probing, frame extraction and clipping persist without changing th
   let app = await electron.launch({ args: ['.'], env });
   try {
     const page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
     await page.getByRole('textbox', { name: 'Prompt', exact: true }).fill('A quiet sample scene.');
     await page.getByRole('button', { name: 'GENERATE', exact: true }).click();

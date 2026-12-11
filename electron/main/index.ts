@@ -31,6 +31,13 @@ import { RippleBatchRunner } from './ripple-batch';
 import { ContinuationSequenceRunner } from './continuation-sequence';
 import { zImageSchema } from '../../src/modules/zimage/definition';
 import { movieTimelineSchema } from '../../shared/movie-timeline';
+import { SkinTokensRuntime } from './skintokens';
+import { skinTokensOptionsSchema, skinTokensRigSchema } from '../../shared/skintokens';
+import { RigTools } from './rig-tools';
+import { MotionRuntime } from './animation';
+import { motionSchema } from '../../shared/animation';
+import { rigAssetSchema, rigTestSchema, rigExportSchema } from '../../shared/rig-tools';
+import { modelFbxExportSchema } from '../../shared/model-export';
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -115,6 +122,56 @@ else
       });
       rippleBatches = new RippleBatchRunner(store, bridge, send);
       continueSequences = new ContinuationSequenceRunner(store, bridge, send);
+      const skinTokens = new SkinTokensRuntime(
+        store,
+        path.join(
+          app.isPackaged ? process.resourcesPath : app.getAppPath(),
+          'runtime/skintokens/worker.py',
+        ),
+        () => send({ type: 'library' }),
+      );
+      let stoppingSkinTokens = false;
+      const motion = new MotionRuntime(
+        store,
+        path.join(
+          app.isPackaged ? process.resourcesPath : app.getAppPath(),
+          'runtime/unimate/worker.py',
+        ),
+        () => send({ type: 'library' }),
+      );
+      const rigTools = new RigTools(
+        store,
+        path.join(
+          app.isPackaged ? process.resourcesPath : app.getAppPath(),
+          'runtime/skintokens/rig_tools.py',
+        ),
+        () => send({ type: 'library' }),
+      );
+      app.on('will-quit', () => rigTools.shutdown());
+      app.on('before-quit', (event) => {
+        if ((skinTokens.busy() || motion.busy()) && !stoppingSkinTokens) {
+          event.preventDefault();
+          stoppingSkinTokens = true;
+          void Promise.allSettled([skinTokens.shutdown(), motion.shutdown()]).finally(() =>
+            app.quit(),
+          );
+        }
+      });
+      // Keep mock UI sessions independent of the machine's installed AI environments.
+      // Real startup checks are background operations: never install or block the window.
+      if (!mock)
+        void Promise.allSettled([skinTokens.start('check', 0), motion.start('check', 0)]).then(
+          (results) => {
+            results.forEach((result, index) => {
+              if (result.status === 'rejected')
+                logger.write(
+                  'warn',
+                  'runtime',
+                  `${index === 0 ? 'SkinTokens' : 'UniMate'} startup check: ${String(result.reason)}`,
+                );
+            });
+          },
+        );
       protocol.handle('oyama', async (request) => {
         try {
           const url = new URL(request.url);
@@ -253,7 +310,112 @@ else
         if (!result.canceled && result.filePath)
           await fs.writeFile(result.filePath, JSON.stringify(diagnostics(), null, 2));
       });
-      handle('load', () => store.snapshot(version.version, mock));
+      handle('load', (value) =>
+        store.snapshot(
+          version.version,
+          mock,
+          value === undefined ? undefined : value === null ? null : idSchema.parse(value),
+        ),
+      );
+      handle('openProject', (value) => {
+        const id = idSchema.parse(value);
+        store.openProject(id);
+        return store.snapshot(version.version, mock, id);
+      });
+      handle('updateProject', (id, value) =>
+        store.updateProject(
+          idSchema.parse(id),
+          z.object({ name: nameSchema, description: z.string().max(4000) }).parse(value),
+        ),
+      );
+      handle('archiveProject', (value, flag) => {
+        const id = idSchema.parse(value),
+          archived = z.boolean().parse(flag);
+        if (archived && [motion.activeProjectId(), skinTokens.activeProjectId()].includes(id))
+          throw new Error(
+            'Wait for this project rigging or animation operation to finish before archiving.',
+          );
+        return store.archiveProject(id, archived);
+      });
+      handle('databaseStatus', () => store.databaseStatus());
+      handle('copyAssetToProject', (value) => {
+        const request = z.object({ projectId: idSchema, assetId: idSchema }).parse(value);
+        return store.copyAssetToProject(request.projectId, request.assetId);
+      });
+      handle('backupDatabase', async () => {
+        const result = await dialog.showSaveDialog(win, {
+          title: 'Back up CreateSpace database (metadata only)',
+          defaultPath: `CreateSpace-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite`,
+          filters: [{ name: 'SQLite database', extensions: ['sqlite'] }],
+        });
+        if (result.canceled || !result.filePath) return false;
+        await store.backupDatabase(result.filePath);
+        return true;
+      });
+      handle('skinTokensStatus', () => skinTokens.status());
+      handle('motionStatus', () => motion.status());
+      handle('setupMotion', (gpu) =>
+        motion.start('setup', skinTokensOptionsSchema.parse({ gpu }).gpu),
+      );
+      handle('checkMotion', (gpu) =>
+        motion.start('check', skinTokensOptionsSchema.parse({ gpu }).gpu),
+      );
+      handle('cancelMotion', () => motion.cancel());
+      handle('clearMotionStatus', () => motion.clear());
+      handle('generateMotion', (value) => motion.generate(motionSchema.parse(value)));
+      handle('setupSkinTokens', (gpu) =>
+        skinTokens.start('setup', skinTokensOptionsSchema.parse({ gpu }).gpu),
+      );
+      handle('checkSkinTokens', (gpu) =>
+        skinTokens.start('check', skinTokensOptionsSchema.parse({ gpu }).gpu),
+      );
+      handle('cancelSkinTokens', () => skinTokens.cancel());
+      handle('clearSkinTokensStatus', () => skinTokens.clear());
+      handle('inspectModelRig', (value) => {
+        const request = rigAssetSchema.parse(value);
+        return rigTools.inspect(request.assetId, request.projectId);
+      });
+      handle('createRigTest', (value) => {
+        const request = rigTestSchema.parse(value);
+        return rigTools.test(request.assetId, request.projectId, request.joint);
+      });
+      handle('exportRiggedModel', async (value) => {
+        const request = rigExportSchema.parse(value);
+        await rigTools.inspect(request.assetId, request.projectId);
+        const result = await dialog.showSaveDialog(win, {
+          defaultPath: `${path.parse(store.asset(request.assetId).name).name}.${request.format}`,
+          filters: [
+            {
+              name: request.format === 'fbx' ? 'Unreal skeletal FBX' : 'Rigged GLB',
+              extensions: [request.format],
+            },
+          ],
+        });
+        if (result.canceled || !result.filePath) return false;
+        await rigTools.export(request.assetId, request.projectId, request.format, result.filePath);
+        return true;
+      });
+      handle('rigSkinTokens', (request) => skinTokens.rig(skinTokensRigSchema.parse(request)));
+      handle('exportModelFbx', async (value) => {
+        const request = modelFbxExportSchema.parse(value);
+        await rigTools.validateModel(request.assetId, request.projectId, request.options);
+        const result = await dialog.showSaveDialog(win, {
+          defaultPath: `${path.parse(store.asset(request.assetId).name).name}.fbx`,
+          filters: [{ name: 'FBX model', extensions: ['fbx'] }],
+        });
+        if (result.canceled || !result.filePath) return false;
+        await rigTools.exportFbx(
+          request.assetId,
+          request.projectId,
+          result.filePath,
+          request.options,
+        );
+        return true;
+      });
+      handle('inspectModelExport', (value) => {
+        const request = rigAssetSchema.parse(value);
+        return rigTools.inspectExport(request.assetId, request.projectId);
+      });
       handle('loadMovieTimeline', (value) => store.movieTimeline(idSchema.parse(value)));
       handle('saveMovieTimeline', (value) =>
         store.saveMovieTimeline(movieTimelineSchema.parse(value)),
@@ -500,6 +662,11 @@ else
         const readiness = await bridge.inspect();
         send({ type: 'connection', readiness });
         return readiness;
+      });
+      handle('clearVram', async () => {
+        if (skinTokens.busy() || motion.busy())
+          throw new Error('Wait for rigging or animation work to finish before clearing VRAM.');
+        await bridge.clearVram();
       });
       handle('generate', (value) => {
         const draft = draftSchema.parse(value);

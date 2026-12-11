@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -15,6 +16,7 @@ test('Continue sequence renders selected ancestry, survives restart and reuses c
   let app = await electron.launch({ args: ['.'], env });
   try {
     let page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
     await page
       .getByRole('textbox', { name: 'Prompt', exact: true })
@@ -119,6 +121,7 @@ test('Continue sequence renders selected ancestry, survives restart and reuses c
     await app.close();
     app = await electron.launch({ args: ['.'], env });
     page = await app.firstWindow();
+    await openFirstProject(page);
     const second = await page.evaluate(
       ({ scriptId, beatIds }) => window.oyama.runContinuationScript(scriptId, beatIds[2]),
       data,

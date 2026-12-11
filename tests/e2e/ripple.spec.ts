@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -15,6 +16,7 @@ test('Ripple inputs, length validation, generation and persisted draft', async (
   delete env.ELECTRON_RUN_AS_NODE;
   let app = await electron.launch({ args: ['.'], env });
   let page = await app.firstWindow();
+  await openFirstProject(page);
   const closeWindow = async () => {
     await expect(page.getByRole('button', { name: 'Close window' })).toBeVisible();
     await Promise.all([
@@ -67,6 +69,7 @@ test('Ripple inputs, length validation, generation and persisted draft', async (
   await app.close();
   app = await electron.launch({ args: ['.'], env });
   page = await app.firstWindow();
+  await openFirstProject(page);
   await page
     .locator('.navitem')
     .filter({ hasText: /^LTX Ripple/ })

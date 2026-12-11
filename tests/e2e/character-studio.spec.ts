@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -15,6 +16,7 @@ test('Character Studio approves a master, extracts exact turntable frames, and r
   let app = await electron.launch({ args: ['.'], env });
   try {
     let page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
     await page.locator('.navitem').filter({ hasText: 'Characters' }).click();
     await page.getByRole('button', { name: 'New character' }).click();
@@ -81,6 +83,7 @@ test('Character Studio approves a master, extracts exact turntable frames, and r
     await new Promise((resolve) => setTimeout(resolve, 1000));
     app = await electron.launch({ args: ['.'], env });
     page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
     const persisted = await page.evaluate(() => window.oyama.load());
     expect(persisted.records.find((item) => item.name === 'Mara')?.angleSamples).toHaveLength(5);

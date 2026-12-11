@@ -86,6 +86,26 @@ export class ComfyBridge {
       );
     return response;
   }
+  async clearVram(): Promise<void> {
+    if (this.store.jobs().some((job) => active(job) || job.status === 'unknown'))
+      throw new Error('Wait for active jobs or resolve uncertain jobs before clearing VRAM.');
+    const endpoint = this.store.settings().comfyUrl;
+    if (this.mock) {
+      if (this.store.settings().mockScenario === 'disconnected')
+        throw new Error('Mock server is offline');
+      return;
+    }
+    const queue = (await (await this.request(endpoint, '/queue')).json()) as Queue;
+    if (!Array.isArray(queue.queue_running) || !Array.isArray(queue.queue_pending))
+      throw new Error('Could not verify the ComfyUI queue; VRAM was not cleared.');
+    if (queue.queue_running.length || queue.queue_pending.length)
+      throw new Error('ComfyUI has running or queued jobs. Clear VRAM after they finish.');
+    await this.request(endpoint, '/free', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ unload_models: true, free_memory: true }),
+    });
+  }
   async inspect(): Promise<Readiness> {
     const endpoint = this.store.settings().comfyUrl;
     try {
@@ -185,7 +205,8 @@ export class ComfyBridge {
   ): Promise<Job> {
     const adapter = generatorAdapters[draft.moduleId];
     if (!adapter) throw new Error('Generator unavailable');
-    this.store.project(draft.projectId);
+    this.store.writableProject(draft.projectId);
+    this.store.validateDraftAssets(draft);
     const prepared = adapter.prepare ? await adapter.prepare(draft, this.store) : draft;
     if (this.closed) throw new Error('The application is closing; no workflow was submitted.');
     const resolved = adapter.resolve(
@@ -576,7 +597,7 @@ export class ComfyBridge {
             }
             const adapter = generatorAdapters[job.moduleId];
             const rawAssets = assetIds.map((id) => this.store.asset(id));
-            if (adapter.finalize) this.update(job, { message: 'Joining source and continuation' });
+            if (adapter.finalize) this.update(job, { message: 'Preparing managed outputs' });
             const outputs = adapter.finalize
               ? await adapter.finalize(job, rawAssets, this.store)
               : rawAssets;

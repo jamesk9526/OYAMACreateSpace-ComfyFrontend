@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -15,6 +16,7 @@ test('mock shell, canonical drafts, global records, generation and restart persi
   delete env.ELECTRON_RUN_AS_NODE;
   let app = await electron.launch({ args: ['.'], env });
   let page = await app.firstWindow();
+  await openFirstProject(page);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
@@ -50,6 +52,7 @@ test('mock shell, canonical drafts, global records, generation and restart persi
   await app.close();
   app = await electron.launch({ args: ['.'], env });
   page = await app.firstWindow();
+  await openFirstProject(page);
   await expect(page.getByRole('textbox', { name: 'Prompt', exact: true })).toHaveValue(
     'A quiet coastal road at sunrise.',
   );

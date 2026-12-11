@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -15,6 +16,7 @@ test('Continue plans persist beats, reject invalid branches and retain server-ow
   let app = await electron.launch({ args: ['.'], env });
   try {
     let page = await app.firstWindow();
+    await openFirstProject(page);
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
     await page.getByRole('textbox', { name: 'Prompt', exact: true }).fill('Original scene.');
     await page.getByRole('button', { name: 'GENERATE', exact: true }).click();
@@ -133,8 +135,7 @@ test('Continue plans persist beats, reject invalid branches and retain server-ow
     await app.close();
     app = await electron.launch({ args: ['.'], env });
     page = await app.firstWindow();
-    await page.locator('.navitem').filter({ hasText: 'Project Files' }).click();
-    await page.getByRole('button').filter({ hasText: 'Untitled Project' }).click();
+    await openFirstProject(page, saved.projectId);
     await page.getByLabel('Tool mode').selectOption({ label: 'Continue / Extend' });
     await page.getByRole('button', { name: 'Script', exact: true }).click();
     await expect(page.getByLabel('Script name')).toHaveValue('Glass cube branches');

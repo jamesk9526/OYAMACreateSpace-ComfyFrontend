@@ -246,6 +246,7 @@ export function LtxComposer() {
   const [savingViews, setSavingViews] = useState(false);
   const jobs = useJobs((state) => state.jobs);
   const selectedAsset = useShell((state) => state.selectedAsset);
+  const assets = useLibrary((state) => state.assets);
   const turnarounds = jobs.filter(
     (job) =>
       job.projectId === projectId &&
@@ -253,9 +254,10 @@ export function LtxComposer() {
       job.status === 'complete' &&
       job.snapshot.mode === 'turnaround',
   );
-  const turnaroundId =
-    turnarounds.flatMap((job) => job.assetIds).find((id) => id === selectedAsset) ||
-    turnarounds[0]?.assetIds[0];
+  const turnaroundVideos = turnarounds
+    .flatMap((job) => job.assetIds)
+    .filter((id) => assets.some((a) => a.id === id && a.kind === 'video' && !a.missing));
+  const turnaroundId = turnaroundVideos.find((id) => id === selectedAsset) || turnaroundVideos[0];
   const saveViews = async () => {
     if (!turnaroundId) return;
     setSavingViews(true);

@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -15,6 +16,7 @@ test('location and Assets generate in place with managed image and video preview
   const app = await electron.launch({ args: ['.'], env });
   try {
     const page = await app.firstWindow();
+    await openFirstProject(page);
     await page.getByText('Mock ComfyUI', { exact: true }).waitFor();
     await page.locator('.navitem').filter({ hasText: 'Locations' }).click();
     await page.getByRole('button', { name: 'New location' }).click();
@@ -107,6 +109,7 @@ test('failed in-place image remains reviewable and never attaches itself', async
   const app = await electron.launch({ args: ['.'], env });
   try {
     const page = await app.firstWindow();
+    await openFirstProject(page);
     await page.getByText('Mock ComfyUI', { exact: true }).waitFor();
     await page.evaluate(async () => {
       const state = await window.oyama.load();

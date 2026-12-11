@@ -44,6 +44,20 @@
     ],
     "extraResources": [
       {
+        "from": "runtime/unimate",
+        "to": "runtime/unimate",
+        "filter": [
+          "*.py"
+        ]
+      },
+      {
+        "from": "runtime/skintokens",
+        "to": "runtime/skintokens",
+        "filter": [
+          "*.py"
+        ]
+      },
+      {
         "from": ".generated/media-tools/win-x64",
         "to": "media-tools/win-x64",
         "filter": [

@@ -152,6 +152,8 @@ it('closing during capability inspection prevents later workflow submission', as
   const store = {
     jobs: () => [],
     project: () => ({}),
+    writableProject: () => ({}),
+    validateDraftAssets: vi.fn(),
     snapshot: () => ({ records: [] }),
     settings: () => ({ comfyUrl: 'http://127.0.0.1:8188' }),
     saveDraft: vi.fn(),

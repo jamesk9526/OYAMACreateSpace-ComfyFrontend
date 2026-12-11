@@ -1,3 +1,4 @@
+import { openFirstProject } from './project-helpers';
 import { _electron as electron, expect, test } from '@playwright/test';
 import path from 'node:path';
 
@@ -15,6 +16,7 @@ test('workspace docks resize, collapse, swap and reset at both supported sizes',
   const app = await electron.launch({ args: ['.'], env });
   try {
     const page = await app.firstWindow();
+    await openFirstProject(page);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await expect(page.getByText('Mock ComfyUI', { exact: true })).toBeVisible();
@@ -43,6 +45,7 @@ test('workspace docks resize, collapse, swap and reset at both supported sizes',
       )
       .toBe(302);
     await page.reload();
+    await openFirstProject(page);
     await expect(page.locator('.right-dock .leftpanel')).toBeVisible();
     await expect
       .poll(() =>
@@ -70,6 +73,7 @@ test('workspace docks resize, collapse, swap and reset at both supported sizes',
       localStorage.setItem('createspace.workspace-layouts.v1', JSON.stringify(layouts));
     });
     await page.reload();
+    await openFirstProject(page);
     await expect
       .poll(() =>
         page.locator('.center').evaluate((element) => element.getBoundingClientRect().width),
